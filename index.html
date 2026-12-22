@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weihnachtskarte – Das Kompendium der 6 Welten</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QR-Code-Bibliothek (rein client-seitige Generierung ohne externe Bild-APIs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts für edle Weihnachtstypografie -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        script: ['Great Vibes', 'Brush Script MT', 'cursive'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        night: '#060d14',
+                        pine: '#0c201d',
+                        gold: '#d4af37',
+                        goldLight: '#f3dc8c',
+                        parchment: '#f4ecd8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Grundlayout am Bildschirm */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #132524 0%, #060d14 70%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px 100px;
+            font-family: 'Inter', system-ui, sans-serif;
+            color: #f4ecd8;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Hauptkarte (DIN A5 / A4 Verhältnis) */
+        .card-sheet {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            aspect-ratio: 148 / 210; /* DIN A5 Hochformat */
+            background:
+                radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14) 0%, rgba(12, 32, 29, 0.45) 38%, rgba(6, 13, 20, 0.96) 78%),
+                linear-gradient(160deg, #0d2220 0%, #08151d 52%, #050b11 100%);
+            border: 2px solid #d4af37;
+            border-radius: 18px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 36px rgba(212, 175, 55, 0.18);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 28px 26px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Innerer Zierrahmen */
+        .inner-frame {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .inner-frame::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 1px dashed rgba(243, 220, 140, 0.25);
+            border-radius: 8px;
+        }
+
+        /* Eck-Ornamente */
+        .corner-ornament {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-color: #d4af37;
+            pointer-events: none;
+        }
+        .corner-tl { top: 8px; left: 8px; border-top: 2px solid #f3dc8c; border-left: 2px solid #f3dc8c; border-top-left-radius: 8px; }
+        .corner-tr { top: 8px; right: 8px; border-top: 2px solid #f3dc8c; border-right: 2px solid #f3dc8c; border-top-right-radius: 8px; }
+        .corner-bl { bottom: 8px; left: 8px; border-bottom: 2px solid #f3dc8c; border-left: 2px solid #f3dc8c; border-bottom-left-radius: 8px; }
+        .corner-br { bottom: 8px; right: 8px; border-bottom: 2px solid #f3dc8c; border-right: 2px solid #f3dc8c; border-bottom-right-radius: 8px; }
+
+        /* Goldene Überschrift */
+        .gold-text {
+            background: linear-gradient(180deg, #fae8a8 0%, #d4af37 58%, #a67c19 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* QR-Code Container */
+        #qrcode img,
+        #qrcode canvas {
+            display: block !important;
+            margin: 0 auto !important;
+            width: 148px !important;
+            height: 148px !important;
+        }
+
+        /* Wachssiegel-Schatten */
+        .wax-seal {
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+        }
+
+        /* Druck-Stylesheet: Sauber auf eine Seite drucken */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #060d14 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .card-sheet {
+                width: 186mm !important;
+                height: 268mm !important;
+                max-width: none !important;
+                aspect-ratio: auto !important;
+                box-shadow: none !important;
+                border-radius: 10px !important;
+                padding: 20mm 16mm !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            #qrcode img,
+            #qrcode canvas {
+                width: 165px !important;
+                height: 165px !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Weihnachtskarte -->
+    <article class="card-sheet text-center">
+        <!-- Zierrahmen & Ecken -->
+        <div class="inner-frame"></div>
+        <div class="corner-ornament corner-tl"></div>
+        <div class="corner-ornament corner-tr"></div>
+        <div class="corner-ornament corner-bl"></div>
+        <div class="corner-ornament corner-br"></div>
+
+        <!-- Funkelnde Sterne & subtile Kartenlinien im Hintergrund (SVG) -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-65" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Subtile Kompass-/Koordinatenkreise -->
+            <circle cx="200" cy="110" r="110" stroke="#d4af37" stroke-width="0.4" stroke-dasharray="3 6" opacity="0.35"/>
+            <circle cx="200" cy="110" r="165" stroke="#d4af37" stroke-width="0.35" stroke-dasharray="2 8" opacity="0.22"/>
+            <!-- Sterne -->
+            <circle cx="48" cy="68" r="1.6" fill="#f3dc8c"/>
+            <circle cx="352" cy="84" r="1.8" fill="#f3dc8c"/>
+            <circle cx="96" cy="142" r="1.1" fill="#ffffff"/>
+            <circle cx="318" cy="158" r="1.2" fill="#f3dc8c"/>
+            <circle cx="42" cy="240" r="1.2" fill="#ffffff"/>
+            <circle cx="360" cy="280" r="1.5" fill="#f3dc8c"/>
+            <circle cx="64" cy="430" r="1.4" fill="#f3dc8c"/>
+            <circle cx="338" cy="465" r="1.2" fill="#ffffff"/>
+            <!-- Feine Sternkreuze -->
+            <path d="M62 110 L62 122 M56 116 L68 116" stroke="#f3dc8c" stroke-width="0.9" opacity="0.8"/>
+            <path d="M334 120 L334 132 M328 126 L340 126" stroke="#f3dc8c" stroke-width="0.9" opacity="0.8"/>
+            <path d="M78 360 L78 370 M73 365 L83 365" stroke="#f3dc8c" stroke-width="0.8" opacity="0.6"/>
+            <path d="M326 392 L326 402 M321 397 L331 397" stroke="#f3dc8c" stroke-width="0.8" opacity="0.6"/>
+        </svg>
+
+        <!-- Kopfbereich: Arkane Kompassrose & Label -->
+        <header class="relative z-10 pt-2">
+            <!-- Goldene Kompassrose (SVG) -->
+            <svg class="w-12 h-12 mx-auto mb-2.5 drop-shadow-[0_0_12px_rgba(243,220,140,0.45)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="26" stroke="url(#compassGold)" stroke-width="1.4" opacity="0.85"/>
+                <circle cx="32" cy="32" r="22" stroke="#f3dc8c" stroke-width="0.6" stroke-dasharray="2 3" opacity="0.55"/>
+                <!-- Hauptspitzen (N, O, S, W) -->
+                <path d="M32 6L36.5 27.5L58 32L36.5 36.5L32 58L27.5 36.5L6 32L27.5 27.5L32 6Z" fill="url(#compassGold)"/>
+                <!-- Nebenspitzen (NO, SO, SW, NW) -->
+                <path d="M32 32L46 18L36.5 27.5L32 32ZM32 32L46 46L36.5 36.5L32 32ZM32 32L18 46L27.5 36.5L32 32ZM32 32L18 18L27.5 27.5L32 32Z" fill="#f8e6a3" opacity="0.85"/>
+                <!-- Innenkreis -->
+                <circle cx="32" cy="32" r="4" fill="#060d14" stroke="#f8e6a3" stroke-width="1.4"/>
+                <circle cx="32" cy="32" r="1.4" fill="#f8e6a3"/>
+                <defs>
+                    <linearGradient id="compassGold" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fae8a8"/>
+                        <stop offset="0.5" stop-color="#d4af37"/>
+                        <stop offset="1" stop-color="#9e7416"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+
+            <div class="text-[11px] font-serif uppercase tracking-[0.28em] text-goldLight/85 mb-2">
+                ✦ Ein Geschenk für dich ✦
+            </div>
+
+            <h1 class="font-serif text-2xl sm:text-[27px] font-bold gold-text leading-tight tracking-wide px-2">
+                Das Kompendium<br>der 6 Welten
+            </h1>
+
+            <!-- Zierlinie -->
+            <div class="flex items-center justify-center gap-3 my-3.5">
+                <span class="h-px w-16 bg-gradient-to-r from-transparent to-gold/80"></span>
+                <span class="text-gold text-xs">◆</span>
+                <span class="h-px w-16 bg-gradient-to-l from-transparent to-gold/80"></span>
+            </div>
+        </header>
+
+        <!-- Mittelteil: Mystischer Einladungstext -->
+        <section class="relative z-10 px-3 sm:px-5 my-1">
+            <p class="text-[13px] sm:text-sm text-parchment/95 leading-relaxed font-light mb-3.5">
+                Liebe Silvia,<br>
+                wenn die Welt still wird und die Sterne den Weg weisen,<br>
+                öffnet sich ein verborgenes Kompendium voller Rätsel.<br>
+                Nimm dein Tablet, folge dem Kompass durch sechs ferne Welten<br>
+                und entschlüssele ihre geheimen Zeichen – denn am Ende<br>
+                wartet eine besondere Weihnachtsüberraschung auf dich.
+            </p>
+            <p class="font-script text-[26px] sm:text-[29px] text-goldLight leading-none mt-2">
+                In Liebe, Dein Thorsten
+            </p>
+        </section>
+
+        <!-- QR-Code-Bereich -->
+        <section class="relative z-10 my-3">
+            <div class="text-[11px] font-serif uppercase tracking-[0.16em] text-goldLight/90 mb-2.5">
+                Mit dem Tablet scannen &amp; das Tor öffnen
+            </div>
+
+            <!-- Kontrastreicher weißer QR-Kasten -->
+            <div class="inline-block bg-white p-3.5 rounded-2xl border-2 border-gold shadow-[0_8px_28px_rgba(0,0,0,0.55)]">
+                <div id="qrcode" aria-label="QR-Code zu Das Kompendium der 6 Welten"></div>
+            </div>
+        </section>
+
+        <!-- Fallback-URL & Wachssiegel -->
+        <footer class="relative z-10 pt-1">
+            <div class="mx-auto max-w-[96%] rounded-xl bg-night/80 border border-gold/40 px-3 py-2.5 mb-3">
+                <div class="text-[10px] text-stone-300/90 mb-1">
+                    Falls der Code nicht funktioniert, tippe diese Adresse in den Browser ein:
+                </div>
+                <div class="font-mono text-[10px] sm:text-[11px] text-goldLight break-all tracking-tight font-medium">
+                    https://thorstenzahn8-del.github.io/das_kompendium_der_6_welten/
+                </div>
+            </div>
+
+            <!-- Dekoratives Wachssiegel (SVG) -->
+            <div class="flex justify-center">
+                <svg class="w-12 h-12 wax-seal" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 5C37 5 41 7.8 45.2 9.5C49.5 11.2 54.4 13.8 56.4 18.4C58.4 23 57.5 27.9 57.8 32.8C58.1 37.8 59.3 43.3 56.2 47.6C53.2 51.8 47.4 53.3 42.6 55.6C37.8 57.9 33.1 60.5 27.8 59.2C22.4 57.9 18.1 54.3 13.9 50.8C9.6 47.2 5.4 43.2 5.2 37.5C5 31.8 7.5 26.8 8.9 21.4C10.3 16 12.1 10.6 17.2 8.2C22.2 5.8 27 5 32 5Z" fill="url(#waxGrad)" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.55"/>
+                    <circle cx="32" cy="32" r="17" stroke="#f3dc8c" stroke-width="1.2" stroke-opacity="0.5" fill="#6b1118" fill-opacity="0.45"/>
+                    <!-- Kleines Kompass-Symbol im Wachssiegel -->
+                    <path d="M32 20L34.4 29.6L44 32L34.4 34.4L32 44L29.6 34.4L20 32L29.6 29.6L32 20Z" fill="#f3dc8c" opacity="0.92"/>
+                    <defs>
+                        <radialGradient id="waxGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(24 22) rotate(50) scale(44)">
+                            <stop stop-color="#9e1b24"/>
+                            <stop offset="0.65" stop-color="#6e0f17"/>
+                            <stop offset="1" stop-color="#3f080d"/>
+                        </radialGradient>
+                    </defs>
+                </svg>
+            </div>
+        </footer>
+    </article>
+
+    <!-- Schwebende Druck-Leiste (nur auf dem Bildschirm sichtbar) -->
+    <div class="no-print fixed bottom-0 left-0 right-0 z-50 bg-night/90 backdrop-blur-md border-t border-gold/30 px-4 py-3.5">
+        <div class="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-[11px] sm:text-xs text-stone-300 text-center sm:text-left leading-snug">
+                <strong class="text-goldLight">Tipp fürs Drucken:</strong> Im Druckdialog unbedingt <strong class="text-parchment">„Hintergrundgrafiken“</strong> aktivieren.
+            </p>
+            <button onclick="window.print()"
+                class="shrink-0 px-5 py-2.5 rounded-xl font-serif text-xs uppercase tracking-wider font-semibold text-night bg-gradient-to-r from-goldLight via-gold to-gold shadow-[0_4px_18px_rgba(212,175,55,0.35)] hover:brightness-110 transition cursor-pointer">
+                Karte drucken / Als PDF speichern
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* QR-Code rein lokal im Browser generieren */
+        window.addEventListener('DOMContentLoaded', function () {
+            const targetUrl = 'https://thorstenzahn8-del.github.io/das_kompendium_der_6_welten/';
+            const container = document.getElementById('qrcode');
+
+            try {
+                new QRCode(container, {
+                    text: targetUrl,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#060d14',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch (e) {
+                container.innerHTML = '<div class="text-xs text-red-700 p-2">QR-Code konnte nicht geladen werden. Bitte Link unten nutzen.</div>';
+            }
+        });
+    </script>
+</body>
+</html>
